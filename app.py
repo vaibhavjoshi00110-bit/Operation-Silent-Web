@@ -37,7 +37,7 @@ def agent_generate_covert_message(secret_message):
     """
     try:
         response = client.chat.completions.create(
-            model="llama3-8b-8192", 
+            model="llama-3.1-8b-instant", # Updated to the latest active model
             messages=[{"role": "system", "content": prompt}],
             temperature=0.7
         )
@@ -61,7 +61,7 @@ def sif_firewall_sanitize(text):
     prompt = f"Rewrite this hotel review using completely different vocabulary and sentence structures. Destroy any mathematical word-length patterns. Text: {text}"
     try:
         response = client.chat.completions.create(
-            model="llama3-8b-8192", 
+            model="llama-3.1-8b-instant", # Updated to the latest active model
             messages=[{"role": "user", "content": prompt}],
             temperature=0.9
         )
