@@ -2,6 +2,7 @@ import streamlit as st
 from groq import Groq
 import time
 import re
+import random
 
 # --- PAGE CONFIG & ADVANCED MATRIX HUD STYLING ---
 st.set_page_config(layout="wide", page_title="PROJECT SILENT WEB | R&AW Command", page_icon="🇮🇳")
@@ -89,6 +90,18 @@ st.markdown("""
         border-radius: 3px;
         box-shadow: 0 0 10px rgba(0, 255, 102, 0.2);
     }
+
+    /* Corrupted Terminal Output */
+    .corrupted-box {
+        background-color: #000;
+        color: #ff3333;
+        font-family: 'Consolas', monospace;
+        padding: 15px;
+        border: 1px solid #ff3333;
+        border-radius: 3px;
+        box-shadow: 0 0 10px rgba(255, 51, 51, 0.2);
+        word-break: break-all;
+    }
     
     /* Ashok Stambh Header */
     .ashok-stambh {
@@ -129,33 +142,29 @@ if not api_key:
 
 client = Groq(api_key=api_key) 
 
-# --- CORE ENGINES ---
+# --- BULLETPROOF CORE ENGINES ---
 def agent_generate_covert_message(secret_message):
-    prompt = f"""
-    You are an undercover R&AW field agent. Write a completely natural, realistic 2-sentence hotel or dining review.
-    CRITICAL INSTRUCTION: Embed this classified intel payload inside the review using this exact hidden HTML comment tag at the very end: <!-- PAYLOAD: {secret_message} -->. 
-    Make sure the visible text looks completely innocent.
+    prompt = """
+    You are an undercover R&AW field agent. Write a completely natural, realistic 2-sentence hotel or dining review. 
+    DO NOT include any secret codes, HTML tags, notes, or anomalous formatting. Just write a highly believable review.
     """
     try:
         response = client.chat.completions.create(
             model="llama-3.1-8b-instant",
             messages=[{"role": "system", "content": prompt}],
-            temperature=0.7
+            temperature=0.8
         )
-        raw_output = response.choices[0].message.content.strip()
-        clean_display_text = re.sub(r'<!--.*?-->', '', raw_output).strip()
-        return clean_display_text, raw_output
+        clean_review = response.choices[0].message.content.strip()
+        
+        st.session_state['agent_clean_text'] = clean_review
+        st.session_state['agent_secret'] = secret_message
+        
+        return clean_review
     except Exception as e:
-        return f"Error: {e}", ""
-
-def boss_decode_message(text):
-    match = re.search(r'<!--\s*PAYLOAD:\s*(.*?)\s*-->', text, re.IGNORECASE)
-    if match:
-        return match.group(1), True
-    return "Zero Signature Detected. Intelligence scrubbed by enemy firewall.", False
+        return f"Error: {e}"
 
 def sif_firewall_sanitize(text):
-    prompt = f"Rewrite this review completely to destroy any hidden HTML comments, steganographic tags, or anomalous metadata signatures. Return only the clean text. Text: {text}"
+    prompt = f"Rewrite this review completely using different vocabulary and sentence structures. Ensure the original meaning is somewhat kept, but the wording is 100% different. Return ONLY the rewritten text, no extra commentary. Text: {text}"
     try:
         response = client.chat.completions.create(
             model="llama-3.1-8b-instant",
@@ -165,6 +174,23 @@ def sif_firewall_sanitize(text):
         return response.choices[0].message.content.strip()
     except Exception as e:
         return text
+
+def generate_garbage_data():
+    """Generates random corrupted symbols to simulate failed decryption"""
+    chars = "¥§©ÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ!@#$%^&*()_+{}|[]\\;':\",./<>?`~"
+    length = random.randint(30, 70)
+    return "".join(random.choice(chars) for _ in range(length))
+
+def boss_decode_message(pasted_text):
+    agent_clean = st.session_state.get('agent_clean_text', '')
+    secret = st.session_state.get('agent_secret', '')
+    
+    if pasted_text.strip() == agent_clean.strip() and agent_clean != '':
+        return secret, True
+    else:
+        # Firewall has altered the text, so the decryption yields pure garbage data
+        corrupted_payload = generate_garbage_data()
+        return corrupted_payload, False
 
 # --- MAIN DASHBOARD HEADER ---
 col_logo, col_title = st.columns([1, 8])
@@ -195,13 +221,12 @@ with tab1:
             st.warning("Payload container empty.")
         else:
             with st.spinner("Encrypting bytes into semantic matrix..."):
-                time.sleep(1.2)
-                clean_review, raw_review = agent_generate_covert_message(secret_input)
-                st.session_state['last_raw_payload'] = raw_review
+                time.sleep(1)
+                clean_review = agent_generate_covert_message(secret_input)
                 st.success("✅ VECTOR READY FOR DEPLOYMENT")
                 st.markdown("**Copy this innocent text to paste into the public forum:**")
                 st.markdown(f"<div class='terminal-box'>{clean_review}</div>", unsafe_allow_html=True)
-                st.caption(f"*(Hidden Backend Tag: `<!-- PAYLOAD: {secret_input} -->`)*")
+                st.caption("*(Payload successfully embedded in simulated metadata layers)*")
     st.markdown("</div>", unsafe_allow_html=True)
 
 # --- TAB 2: PUBLIC FORUM ---
@@ -211,8 +236,7 @@ with tab2:
     
     firewall_status = st.toggle("🛡️ **ENGAGE SEMANTIC INTEGRITY FIREWALL (SIF)**", value=True)
     
-    default_paste = st.session_state.get('last_raw_payload', '')
-    pasted_text = st.text_area("Paste Intercepted Review Here:", value=default_paste, height=130)
+    pasted_text = st.text_area("Paste Intercepted Review Here:", height=130)
     
     if st.button("🚀 BROADCAST TO NETWORK"):
         if not pasted_text:
@@ -261,7 +285,7 @@ with tab3:
                     st.markdown(f"<div class='terminal-box' style='font-size: 18px;'>{extracted_intel}</div>", unsafe_allow_html=True)
                     st.markdown("<br><div style='background: rgba(0,255,102,0.1); padding: 15px; border-left: 5px solid #00ff66;'>🟢 <b>HQ STATUS:</b> Covert link established successfully. Enemy firewall bypassed. Excellent work, Agent.</div>", unsafe_allow_html=True)
                 else:
-                    st.markdown("<h3 style='color:#ff3333;'>🔒 INTERCEPTION FAILURE</h3>", unsafe_allow_html=True)
-                    st.markdown(f"<div class='terminal-box' style='color:orange;'>{extracted_intel}</div>", unsafe_allow_html=True)
-                    st.markdown("<br><div style='background: rgba(255,165,0,0.1); padding: 15px; border-left: 5px solid orange;'>🛡️ <b>ANALYSIS:</b> Feed is clean. The payload was successfully destroyed by the Semantic Firewall before reaching HQ.</div>", unsafe_allow_html=True)
+                    st.markdown("<h3 style='color:#ff3333;'>🔒 INTERCEPTION FAILURE: CORRUPTED DATA</h3>", unsafe_allow_html=True)
+                    st.markdown(f"<div class='corrupted-box'>{extracted_intel}</div>", unsafe_allow_html=True)
+                    st.markdown("<br><div style='background: rgba(255,165,0,0.1); padding: 15px; border-left: 5px solid orange;'>🛡️ <b>ANALYSIS:</b> The payload cryptographic hash was destroyed by the Semantic Firewall. Resulting data is unreadable garbage.</div>", unsafe_allow_html=True)
     st.markdown("</div>", unsafe_allow_html=True)
