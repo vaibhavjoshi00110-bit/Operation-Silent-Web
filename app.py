@@ -13,7 +13,6 @@ if not api_key:
     st.warning("👈 Please enter your Groq API Key in the sidebar to start the system.")
     st.stop()
 
-# Using Groq API Client
 client = Groq(api_key=api_key) 
 
 def text_to_binary(text):
@@ -28,18 +27,19 @@ def binary_to_text(binary_str):
 
 def agent_generate_covert_message(secret_message):
     binary_secret = text_to_binary(secret_message)
+    # Stricter prompt for Llama 3.1 to avoid raw binary leakage
     prompt = f"""
-    Write a verbose hotel review. 
-    CRITICAL INSTRUCTION: Hide this binary sequence '{binary_secret}' using the lengths of your words.
-    - Bit '0': Use a word with an EVEN number of letters.
-    - Bit '1': Use a word with an ODD number of letters.
-    Make the review sound completely natural. Output only the review text.
+    You are a covert intelligence agent. Write a natural 3-sentence hotel review.
+    CRITICAL RULE: You must encode this exact binary sequence: {binary_secret}
+    - For every '0' in the binary string, the corresponding word MUST have an EVEN number of letters.
+    - For every '1' in the binary string, the corresponding word MUST have an ODD number of letters.
+    - Do NOT output the binary numbers. Only write the hotel review text where the word lengths strictly match the binary sequence bit-by-bit.
     """
     try:
         response = client.chat.completions.create(
-            model="llama-3.1-8b-instant", # Updated to the latest active model
+            model="llama-3.1-8b-instant",
             messages=[{"role": "system", "content": prompt}],
-            temperature=0.7
+            temperature=0.3
         )
         return response.choices[0].message.content.strip(), binary_secret
     except Exception as e:
@@ -58,12 +58,12 @@ def boss_decode_message(text):
     return binary_out
 
 def sif_firewall_sanitize(text):
-    prompt = f"Rewrite this hotel review using completely different vocabulary and sentence structures. Destroy any mathematical word-length patterns. Text: {text}"
+    prompt = f"Rewrite this hotel review completely using different words and sentence structures to break any word-length steganography patterns. Text: {text}"
     try:
         response = client.chat.completions.create(
-            model="llama-3.1-8b-instant", # Updated to the latest active model
+            model="llama-3.1-8b-instant",
             messages=[{"role": "user", "content": prompt}],
-            temperature=0.9
+            temperature=0.7
         )
         return response.choices[0].message.content.strip()
     except Exception as e:
@@ -76,9 +76,9 @@ tab1, tab2, tab3 = st.tabs(["📱 Agent AI (Mobile)", "🌐 Public Forum (Dead D
 
 with tab1:
     st.header("📍 Foreign Country: Field Agent")
-    secret_input = st.text_area("Secret Message:", "the base is in kaistawar")
+    secret_input = st.text_area("Secret Message:", "base 99")
     if st.button("Generate Encrypted Review"):
-        with st.spinner("Agent AI is encrypting data..."):
+        with st.spinner("Agent AI is encoding covert message..."):
             review, bin_data = agent_generate_covert_message(secret_input)
             st.session_state['generated_review'] = review
             st.success("Review Generated! Copy this text.")
@@ -96,7 +96,7 @@ with tab2:
             if firewall_status:
                 st.warning("SIF ACTIVE: Scanning linguistic layers...")
                 time.sleep(1.5)
-                st.error("🚨 ANOMALY DETECTED: Unnatural Token-Parity Rigidity.")
+                st.error("🚨 ANOMALY DETECTED: Unnatural Word-Length Parity Rigidity.")
                 with st.spinner("Sanitizing Payload..."):
                     safe_text = sif_firewall_sanitize(pasted_text)
                     st.session_state['forum_post'] = safe_text
@@ -118,8 +118,8 @@ with tab3:
                 extracted_bin = boss_decode_message(st.session_state['forum_post'])
                 extracted_message = binary_to_text(extracted_bin)
                 
-                if "[GARBAGE DATA" in extracted_message or len(extracted_message.strip()) == 0:
-                    st.error(f"Payload: {extracted_message}")
+                if "[GARBAGE DATA" in extracted_message or len(extracted_message.strip()) == 0 or not extracted_message.isprintable():
+                    st.error(f"Payload Decoded: {extracted_message}")
                     st.success("🛡️ SIF Defense Successful! Cipher destroyed.")
                 else:
                     st.code(extracted_message)
