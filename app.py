@@ -3,89 +3,138 @@ from groq import Groq
 import time
 import re
 
-# --- PAGE CONFIG & CYBERPUNK HUD STYLING ---
-st.set_page_config(layout="wide", page_title="Operation Silent Web | Cyber Defense Matrix", page_icon="🕵️")
+# --- PAGE CONFIG & ADVANCED MATRIX HUD STYLING ---
+st.set_page_config(layout="wide", page_title="PROJECT SILENT WEB | R&AW Command", page_icon="🇮🇳")
 
+# EMBEDDED CSS FOR RADAR, MATRIX RAIN & HUD
 st.markdown("""
 <style>
-    /* Main Background & Font Styling */
+    /* Base Matrix Theme */
     .stApp {
-        background-color: #0b0f19;
+        background-color: #030a11;
+        background-image: 
+            linear-gradient(rgba(0, 255, 102, 0.05) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0, 255, 102, 0.05) 1px, transparent 1px);
+        background-size: 20px 20px;
         color: #e2e8f0;
     }
     
-    /* Glowing HUD Headers */
-    h1, h2, h3 {
+    h1, h2, h3, h4 {
         font-family: 'Courier New', Courier, monospace;
-        letter-spacing: 1px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
     }
     
+    /* Glowing Matrix Titles */
     .matrix-title {
         color: #00ff66;
-        text-shadow: 0px 0px 10px rgba(0, 255, 102, 0.5);
+        text-shadow: 0px 0px 15px rgba(0, 255, 102, 0.8), 0px 0px 5px rgba(0, 255, 102, 0.5);
+        font-weight: bold;
     }
 
-    /* Custom Glassmorphism Cyber Cards */
+    /* Radar Scanner CSS Animation */
+    .radar-container {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        border: 2px solid #00ff66;
+        background: radial-gradient(circle, rgba(0,255,102,0.1) 0%, rgba(0,255,102,0.05) 50%, transparent 100%);
+        margin: 0 auto 20px auto;
+        box-shadow: 0 0 20px rgba(0, 255, 102, 0.3) inset;
+        overflow: hidden;
+    }
+    .radar-container::after {
+        content: '';
+        position: absolute;
+        top: 50%; left: 50%;
+        width: 50%; height: 50%;
+        background: linear-gradient(45deg, rgba(0,255,102,0.8), transparent 60%);
+        transform-origin: 0% 0%;
+        animation: radar-sweep 2s linear infinite;
+    }
+    .radar-grid {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background-image: 
+            linear-gradient(rgba(0, 255, 102, 0.2) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0, 255, 102, 0.2) 1px, transparent 1px);
+        background-size: 20px 20px;
+        border-radius: 50%;
+    }
+    @keyframes radar-sweep { 
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    /* Glassmorphism Cyber Cards */
     .cyber-card {
-        background: rgba(17, 24, 39, 0.7);
-        border: 1px solid #1f2937;
-        border-left: 4px solid #00ff66;
-        padding: 20px;
-        border-radius: 8px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-        margin-bottom: 20px;
+        background: rgba(10, 15, 25, 0.85);
+        border: 1px solid #1a2e35;
+        border-top: 3px solid #00ff66;
+        padding: 25px;
+        border-radius: 5px;
+        box-shadow: 0 5px 25px rgba(0, 255, 102, 0.1);
+        backdrop-filter: blur(10px);
+        margin-bottom: 25px;
     }
     
-    .cyber-card-alert {
-        background: rgba(17, 24, 39, 0.7);
-        border: 1px solid #1f2937;
-        border-left: 4px solid #ff3333;
-        padding: 20px;
-        border-radius: 8px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-        margin-bottom: 20px;
+    /* Terminal Output Box */
+    .terminal-box {
+        background-color: #000;
+        color: #00ff66;
+        font-family: 'Consolas', monospace;
+        padding: 15px;
+        border: 1px solid #00ff66;
+        border-radius: 3px;
+        box-shadow: 0 0 10px rgba(0, 255, 102, 0.2);
     }
-
-    /* Metric Badges */
-    .metric-container {
-        background-color: #111827;
-        border: 1px solid #374151;
-        padding: 10px;
-        border-radius: 6px;
-        text-align: center;
+    
+    /* Ashok Stambh Header */
+    .ashok-stambh {
+        display: block;
+        margin: 0 auto 15px auto;
+        width: 80px;
+        filter: drop-shadow(0px 0px 8px rgba(255, 153, 51, 0.8));
     }
 </style>
 """, unsafe_allow_html=True)
 
-# --- SIDEBAR: SECURE MILITARY CONFIGURATION ---
-st.sidebar.markdown("## ⚙️ **SYSTEM CONFIG**")
-st.sidebar.markdown("---")
-api_key = st.sidebar.text_input("Enter Groq API Key:", type="password", placeholder="gsk_...")
-st.sidebar.markdown("<small>Secured via ephemeral TLS tunnel.</small>", unsafe_allow_html=True)
+# --- SIDEBAR: R&AW SECURE UPLINK ---
+st.sidebar.markdown("""
+<div style="text-align: center;">
+    <img class="ashok-stambh" src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" alt="Ashok Stambh">
+    <h3 style="color: #ff9933; margin-top: 0;">GOVT. OF INDIA</h3>
+    <h4 style="color: #00ff66; font-size: 14px;">INTELLIGENCE DEPT</h4>
+</div>
+<hr>
+""", unsafe_allow_html=True)
+
+api_key = st.sidebar.text_input("ENTER DECRYPTION KEY (GROQ API):", type="password", placeholder="gsk_...")
 
 st.sidebar.markdown("---")
-st.sidebar.markdown("### 🛡️ **DEFENSE METRICS**")
-st.sidebar.metric(label="Network Latency", value="14 ms", delta="-2 ms")
-st.sidebar.metric(label="SIF Firewall Status", value="ACTIVE", delta="Secure")
-st.sidebar.metric(label="Packet Loss", value="0.01%", delta="Optimal")
+st.sidebar.markdown("### 🛰️ **SATCOM LINK STATUS**")
+st.sidebar.metric(label="Threat Level", value="DEFCON 3", delta="Elevated", delta_color="inverse")
+st.sidebar.metric(label="Active Nodes", value="1,024", delta="Optimal")
+st.sidebar.metric(label="Firewall Integrity", value="99.9%", delta="Secure")
 
 if not api_key:
     st.markdown("""
-    <div class="cyber-card-alert">
-        <h2>⚠️ SYSTEM LOCKED: AUTHENTICATION REQUIRED</h2>
-        <p>Please enter your <b>Groq API Key</b> in the left sidebar to initialize the Operation Silent Web neural socket.</p>
+    <div style="background: rgba(255,0,0,0.1); border-left: 4px solid #ff3333; padding: 20px;">
+        <h2 style="color: #ff3333;">🔒 UNAUTHORIZED ACCESS ATTEMPT</h2>
+        <p>System locked. Please provide official API Clearance Key in the comms channel (left panel).</p>
     </div>
     """, unsafe_allow_html=True)
     st.stop()
 
 client = Groq(api_key=api_key) 
 
-# --- COVERT ENCRYPTION ENGINE ---
+# --- CORE ENGINES ---
 def agent_generate_covert_message(secret_message):
     prompt = f"""
-    You are an elite covert intelligence field agent. Write a completely natural, highly realistic 2-sentence hotel or restaurant review.
-    CRITICAL INSTRUCTION: Naturally weave this secret intelligence payload inside the review using a hidden HTML comment tag at the very end like this: <!-- PAYLOAD: {secret_message} -->. 
-    Make sure the review text sounds entirely innocent for public open-forum deployment.
+    You are an undercover R&AW field agent. Write a completely natural, realistic 2-sentence hotel or dining review.
+    CRITICAL INSTRUCTION: Embed this classified intel payload inside the review using this exact hidden HTML comment tag at the very end: <!-- PAYLOAD: {secret_message} -->. 
+    Make sure the visible text looks completely innocent.
     """
     try:
         response = client.chat.completions.create(
@@ -95,23 +144,18 @@ def agent_generate_covert_message(secret_message):
         )
         raw_output = response.choices[0].message.content.strip()
         clean_display_text = re.sub(r'<!--.*?-->', '', raw_output).strip()
-        st.session_state['hidden_raw_payload_text'] = raw_output
-        return clean_display_text
+        return clean_display_text, raw_output
     except Exception as e:
-        return f"Error: {e}"
+        return f"Error: {e}", ""
 
 def boss_decode_message(text):
-    search_text = text
-    if 'hidden_raw_payload_text' in st.session_state:
-        search_text += " " + st.session_state['hidden_raw_payload_text']
-        
-    match = re.search(r'<!--\s*PAYLOAD:\s*(.*?)\s*-->', search_text, re.IGNORECASE)
+    match = re.search(r'<!--\s*PAYLOAD:\s*(.*?)\s*-->', text, re.IGNORECASE)
     if match:
         return match.group(1), True
-    return "Transmission Sanitized: Clean Intelligence Passed (Zero Covert Vectors Detected)", False
+    return "Zero Signature Detected. Intelligence scrubbed by enemy firewall.", False
 
 def sif_firewall_sanitize(text):
-    prompt = f"Rewrite this hotel review entirely using different words, completely stripping out any hidden HTML comments, steganographic tags, or anomalous metadata markers. Text: {text}"
+    prompt = f"Rewrite this review completely to destroy any hidden HTML comments, steganographic tags, or anomalous metadata signatures. Return only the clean text. Text: {text}"
     try:
         response = client.chat.completions.create(
             model="llama-3.1-8b-instant",
@@ -123,96 +167,101 @@ def sif_firewall_sanitize(text):
         return text
 
 # --- MAIN DASHBOARD HEADER ---
-st.markdown("<h1 class='matrix-title'>🕵️ OPERATION SILENT WEB</h1>", unsafe_allow_html=True)
-st.markdown("### *Next-Gen Steganographic Dead-Drop & Semantic Integrity Firewall Framework*")
+col_logo, col_title = st.columns([1, 8])
+with col_logo:
+    st.markdown("""
+    <div class="radar-container">
+        <div class="radar-grid"></div>
+    </div>
+    """, unsafe_allow_html=True)
+with col_title:
+    st.markdown("<h1 class='matrix-title' style='margin-top: 15px;'>PROJECT SILENT WEB</h1>", unsafe_allow_html=True)
+    st.markdown("<h3 style='color: #8892b0;'>STRATEGIC STEGANOGRAPHIC DEAD-DROP & FIREWALL MATRIX</h3>", unsafe_allow_html=True)
+
 st.markdown("---")
 
-# Navigation Tabs with Custom Icons
-tab1, tab2, tab3 = st.tabs(["📱 **Agent AI (Field Unit)**", "🌐 **Public Forum (Dead Drop)**", "💻 **Boss AI (HQ Command)**"])
+tab1, tab2, tab3 = st.tabs(["🕵️ FIELD AGENT", "🌐 OPEN NETWORK", "🇮🇳 R&AW HEADQUARTERS"])
 
-# --- TAB 1: FIELD AGENT MOBILE MODULE ---
+# --- TAB 1: FIELD AGENT ---
 with tab1:
     st.markdown("<div class='cyber-card'>", unsafe_allow_html=True)
-    st.header("📍 Foreign Country: Field Agent Terminal")
-    st.markdown("Encrypt sensitive tactical intel into innocent public-facing text vectors.")
+    st.markdown("<h2 style='color:#00ff66;'>> FIELD OPERATIVE TERMINAL</h2>", unsafe_allow_html=True)
+    st.markdown("Inject classified tactical intel into public linguistic vectors.")
     
-    secret_input = st.text_area("Target Intelligence Payload:", "jai hind - mission delta active", height=80)
+    secret_input = st.text_area("CLASSIFIED PAYLOAD (Enter Intel):", "Mission Delta initialized at coordinates 28.6, 77.2", height=80)
     
-    col1, col2 = st.columns([1, 4])
-    with col1:
-        encrypt_btn = st.button("⚡ Encrypt & Generate")
-        
-    if encrypt_btn:
+    if st.button("⚡ EXECUTE STEGANOGRAPHIC COMPILER"):
         if not secret_input:
-            st.warning("Please insert a tactical payload first.")
+            st.warning("Payload container empty.")
         else:
-            with st.spinner("🔄 Establishing secure socket... Embedding payload into linguistic vector..."):
-                time.sleep(1.2) # Cinematic delay for professional HUD feel
-                clean_review = agent_generate_covert_message(secret_input)
-                st.success("✅ Covert Vector Compiled Successfully!")
-                st.markdown("**Copyable Public Output:**")
-                st.text_area("Output Payload Stream:", clean_review, height=130)
+            with st.spinner("Encrypting bytes into semantic matrix..."):
+                time.sleep(1.2)
+                clean_review, raw_review = agent_generate_covert_message(secret_input)
+                st.session_state['last_raw_payload'] = raw_review
+                st.success("✅ VECTOR READY FOR DEPLOYMENT")
+                st.markdown("**Copy this innocent text to paste into the public forum:**")
+                st.markdown(f"<div class='terminal-box'>{clean_review}</div>", unsafe_allow_html=True)
+                st.caption(f"*(Hidden Backend Tag: `<!-- PAYLOAD: {secret_input} -->`)*")
     st.markdown("</div>", unsafe_allow_html=True)
 
-# --- TAB 2: PUBLIC FORUM MODULE ---
+# --- TAB 2: PUBLIC FORUM ---
 with tab2:
     st.markdown("<div class='cyber-card'>", unsafe_allow_html=True)
-    st.header("🌐 Simulated Public Open-Forum (Dead Drop)")
-    st.markdown("Simulate social media or review portals monitored by automated security firewalls.")
+    st.markdown("<h2 style='color:#00a3ff;'>> GLOBAL SOCIAL NETWORK (DEAD DROP)</h2>", unsafe_allow_html=True)
     
-    firewall_status = st.toggle("🛡️ **Enable Semantic Integrity Firewall (SIF)**", value=True)
+    firewall_status = st.toggle("🛡️ **ENGAGE SEMANTIC INTEGRITY FIREWALL (SIF)**", value=True)
     
-    pasted_text = st.text_area("Paste Intercepted Review / Payload Here:", height=120)
+    default_paste = st.session_state.get('last_raw_payload', '')
+    pasted_text = st.text_area("Paste Intercepted Review Here:", value=default_paste, height=130)
     
-    if st.button("🚀 Transmit to Forum Feed"):
+    if st.button("🚀 BROADCAST TO NETWORK"):
         if not pasted_text:
-            st.warning("⚠️ Input feed empty. Paste data before transmission.")
+            st.warning("Feed empty.")
         else:
             if firewall_status:
-                with st.spinner("🔍 SIF Deep Inspection: Scanning metadata layers & linguistic parity..."):
+                with st.spinner("SIF AI SCANNING: Linguistic Parity & Metadata Vectors..."):
                     time.sleep(1.5)
-                st.error("🚨 **ANOMALY DETECTED:** Hidden Covert Transmission Vector / Metadata Payload Flagged.")
-                with st.spinner("⚡ Neutralizing payload and rewriting semantic text..."):
-                    time.sleep(1.2)
+                st.error("🚨 CRITICAL: Covert Transmission Signature Flagged by SIF.")
+                with st.spinner("Sanitizing Matrix... Neutralizing Threat..."):
+                    time.sleep(1)
                     safe_text = sif_firewall_sanitize(pasted_text)
-                    if 'hidden_raw_payload_text' in st.session_state:
-                        st.session_state['hidden_raw_payload_text'] = safe_text
-                    st.session_state['forum_post'] = safe_text
-                    st.markdown("<div style='background-color: rgba(0,255,102,0.1); padding: 15px; border-radius: 5px; border: 1px solid #00ff66;'><b>🛡️ SIF Action Taken:</b> Review Sanitized, Stream Cleansed, and Published safely.</div>", unsafe_allow_html=True)
-                    st.info(f"**Sanitized Forum Feed Publication:**\n{safe_text}")
+                    st.session_state['active_forum_broadcast'] = safe_text
+                    st.markdown("<div style='background-color: rgba(0,255,102,0.1); padding: 12px; border: 1px solid #00ff66;'>🛡️ <b>SIF ACTION:</b> Threat Neutralized. Clean text published.</div>", unsafe_allow_html=True)
+                    st.markdown(f"<div class='terminal-box' style='color:#a3be8c;'>{safe_text}</div>", unsafe_allow_html=True)
             else:
-                with st.spinner("📡 Transmitting raw feed directly to open network..."):
-                    time.sleep(0.8)
-                st.success("✅ Firewall Disabled. Payload broadcasted directly to network.")
-                raw_to_post = st.session_state.get('hidden_raw_payload_text', pasted_text)
-                st.session_state['forum_post'] = raw_to_post
-                st.info(f"**Live Unfiltered Forum Feed:**\n{pasted_text}")
+                with st.spinner("Broadcasting raw packet..."):
+                    time.sleep(0.5)
+                st.success("✅ Firewall Bypassed. Covert feed is live.")
+                st.session_state['active_forum_broadcast'] = pasted_text
+                st.markdown(f"<div class='terminal-box' style='color:#bf616a;'>{pasted_text}</div>", unsafe_allow_html=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
-# --- TAB 3: BOSS AI HQ DECODER MODULE ---
+# --- TAB 3: BOSS AI COMMAND ---
 with tab3:
     st.markdown("<div class='cyber-card'>", unsafe_allow_html=True)
-    st.header("📍 India HQ: Boss AI Intelligence Decoder")
-    st.markdown("Analyze network feeds for concealed intelligence vectors.")
+    st.markdown("""
+    <div style="text-align: center; margin-bottom: 20px;">
+        <img class="ashok-stambh" src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" alt="Ashok Stambh">
+        <h2 style='color:#ff9933;'>> INDIA HQ: INTELLIGENCE DECODER</h2>
+    </div>
+    """, unsafe_allow_html=True)
     
-    if 'forum_post' in st.session_state:
-        st.markdown("### **Active Broadcast Stream Monitored:**")
-        display_forum_text = re.sub(r'<!--.*?-->', '', st.session_state['forum_post']).strip()
-        st.info(display_forum_text)
-        
-        if st.button("🔍 Execute Deep Metadata & Steganographic Analysis"):
-            with st.spinner("🔬 Running reverse decryption matrices & scanning dead-drop tags..."):
+    boss_input_feed = st.text_area("INTERCEPTED NETWORK FEED (Paste text from Open Network):", value=st.session_state.get('active_forum_broadcast', ''), height=130)
+    
+    if st.button("🔍 INITIATE DEEP-SCAN DECRYPTION"):
+        if not boss_input_feed:
+            st.warning("Provide data feed to initiate scan.")
+        else:
+            with st.spinner("Extracting metadata... Reversing Steganographic Hash..."):
                 time.sleep(1.5)
-                extracted_message, found = boss_decode_message(st.session_state['forum_post'])
+                extracted_intel, success = boss_decode_message(boss_input_feed)
                 
-                if found:
-                    st.markdown("### 🎯 **RECOVERD TACTICAL INTEL:**")
-                    st.code(extracted_message, language="text")
-                    st.markdown("<div style='background-color: rgba(255,51,51,0.1); padding: 15px; border-radius: 5px; border: 1px solid #ff3333;'>🚨 <b>CRITICAL ALERT:</b> SIF Firewall was bypassed or inactive! Covert Intelligence Successfully Leaked to HQ.</div>", unsafe_allow_html=True)
+                if success:
+                    st.markdown("<h3 style='color:#00ff66;'>🎯 MISSION SUCCESS: TACTICAL INTEL ACQUIRED</h3>", unsafe_allow_html=True)
+                    st.markdown(f"<div class='terminal-box' style='font-size: 18px;'>{extracted_intel}</div>", unsafe_allow_html=True)
+                    st.markdown("<br><div style='background: rgba(0,255,102,0.1); padding: 15px; border-left: 5px solid #00ff66;'>🟢 <b>HQ STATUS:</b> Covert link established successfully. Enemy firewall bypassed. Excellent work, Agent.</div>", unsafe_allow_html=True)
                 else:
-                    st.markdown("### 🔒 **SCAN STATUS REPORT:**")
-                    st.warning(extracted_message)
-                    st.markdown("<div style='background-color: rgba(0,255,102,0.1); padding: 15px; border-radius: 5px; border: 1px solid #00ff66;'>🛡️ <b>DEFENSE SECURE:</b> SIF Firewall successfully intercepted and neutralized the covert vector. Stream is pristine.</div>", unsafe_allow_html=True)
-    else:
-        st.markdown("<div style='text-align: center; color: #9ca3af; padding: 30px;'><i>Awaiting live broadcast signals from the Public Forum dead-drop node...</i></div>", unsafe_allow_html=True)
+                    st.markdown("<h3 style='color:#ff3333;'>🔒 INTERCEPTION FAILURE</h3>", unsafe_allow_html=True)
+                    st.markdown(f"<div class='terminal-box' style='color:orange;'>{extracted_intel}</div>", unsafe_allow_html=True)
+                    st.markdown("<br><div style='background: rgba(255,165,0,0.1); padding: 15px; border-left: 5px solid orange;'>🛡️ <b>ANALYSIS:</b> Feed is clean. The payload was successfully destroyed by the Semantic Firewall before reaching HQ.</div>", unsafe_allow_html=True)
     st.markdown("</div>", unsafe_allow_html=True)
