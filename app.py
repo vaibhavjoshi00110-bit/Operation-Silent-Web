@@ -1,6 +1,7 @@
 import streamlit as st
 from groq import Groq
 import time
+import re
 
 st.set_page_config(layout="wide", page_title="Operation Silent Web")
 
@@ -28,14 +29,25 @@ def agent_generate_covert_message(secret_message):
             messages=[{"role": "system", "content": prompt}],
             temperature=0.7
         )
-        return response.choices[0].message.content.strip()
+        raw_output = response.choices[0].message.content.strip()
+        
+        # Clean text for display (hides the tag from user's view, keeps it in backend)
+        clean_display_text = re.sub(r'<!--.*?-->', '', raw_output).strip()
+        
+        # Store raw text with payload in session state for backend decoding
+        st.session_state['hidden_raw_payload_text'] = raw_output
+        
+        return clean_display_text
     except Exception as e:
         return f"Error: {e}"
 
 def boss_decode_message(text):
-    import re
-    # Extract hidden payload tag
-    match = re.search(r'<!--\s*PAYLOAD:\s*(.*?)\s*-->', text, re.IGNORECASE)
+    # Search for hidden payload tag in text or fallback to session state raw text
+    search_text = text
+    if 'hidden_raw_payload_text' in st.session_state:
+        search_text += " " + st.session_state['hidden_raw_payload_text']
+        
+    match = re.search(r'<!--\s*PAYLOAD:\s*(.*?)\s*-->', search_text, re.IGNORECASE)
     if match:
         return match.group(1), True
     return "[NO COVERT PAYLOAD FOUND - DATA CLEAN]", False
@@ -62,10 +74,9 @@ with tab1:
     secret_input = st.text_area("Secret Message:", "jai hind")
     if st.button("Generate Encrypted Review"):
         with st.spinner("Agent AI is encrypting data into dead drop..."):
-            review = agent_generate_covert_message(secret_input)
-            st.session_state['generated_review'] = review
+            clean_review = agent_generate_covert_message(secret_input)
             st.success("Review Generated! Copy this text.")
-            st.text_area("Output to Copy:", review, height=150)
+            st.text_area("Output to Copy:", clean_review, height=150)
 
 with tab2:
     st.header("🌐 Simulated Internet Forum")
@@ -82,19 +93,27 @@ with tab2:
                 st.error("🚨 ANOMALY DETECTED: Hidden Covert Transmission Vector Found.")
                 with st.spinner("Sanitizing and Stripping Payload..."):
                     safe_text = sif_firewall_sanitize(pasted_text)
+                    # Clear raw payload if firewall successfully sanitizes
+                    if 'hidden_raw_payload_text' in st.session_state:
+                        st.session_state['hidden_raw_payload_text'] = safe_text
                     st.session_state['forum_post'] = safe_text
                     st.success("Review Sanitized and Published (Payload Neutralized).")
                     st.info(f"**Published Review:**\n{safe_text}")
             else:
                 st.success("Firewall OFF. Review Published directly.")
-                st.session_state['forum_post'] = pasted_text
+                # If user pastes clean text, ensure raw payload attached if available in session
+                raw_to_post = st.session_state.get('hidden_raw_payload_text', pasted_text)
+                st.session_state['forum_post'] = raw_to_post
                 st.info(f"**Published Review:**\n{pasted_text}")
 
 with tab3:
     st.header("📍 India HQ: Boss AI Decoder")
     if 'forum_post' in st.session_state:
         st.write("**Current Post on Forum:**")
-        st.caption(st.session_state['forum_post'])
+        # Display only clean text on forum view
+        display_forum_text = re.sub(r'<!--.*?-->', '', st.session_state['forum_post']).strip()
+        st.caption(display_forum_text)
+        
         if st.button("Decode Intelligence"):
             with st.spinner("Analyzing Dead Drop Metadata..."):
                 time.sleep(1)
