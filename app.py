@@ -1,21 +1,21 @@
 import streamlit as st
-from openai import OpenAI
+from groq import Groq
 import time
 
 st.set_page_config(layout="wide", page_title="Operation Silent Web")
 
 # --- SIDEBAR: SECURE API KEY INPUT ---
 st.sidebar.title("⚙️ System Configuration")
-api_key = st.sidebar.text_input("Enter OpenAI API Key:", type="password")
-st.sidebar.caption("Your key is not stored anywhere. It is only used for this session.")
+api_key = st.sidebar.text_input("Enter Groq API Key:", type="password")
+st.sidebar.caption("Get your free key from console.groq.com")
 
 if not api_key:
-    st.warning("👈 Please enter your OpenAI API Key in the sidebar to start the system.")
+    st.warning("👈 Please enter your Groq API Key in the sidebar to start the system.")
     st.stop()
 
-client = OpenAI(api_key=api_key)
+# Using Groq API Client
+client = Groq(api_key=api_key) 
 
-# --- CORE ALGORITHMS ---
 def text_to_binary(text):
     return ''.join(format(ord(c), '08b') for c in text)
 
@@ -26,7 +26,6 @@ def binary_to_text(binary_str):
     except:
         return "[GARBAGE DATA - CIPHER DESTROYED]"
 
-# --- AI MODULES ---
 def agent_generate_covert_message(secret_message):
     binary_secret = text_to_binary(secret_message)
     prompt = f"""
@@ -34,11 +33,11 @@ def agent_generate_covert_message(secret_message):
     CRITICAL INSTRUCTION: Hide this binary sequence '{binary_secret}' using the lengths of your words.
     - Bit '0': Use a word with an EVEN number of letters.
     - Bit '1': Use a word with an ODD number of letters.
-    Make the review sound completely natural.
+    Make the review sound completely natural. Output only the review text.
     """
     try:
         response = client.chat.completions.create(
-            model="gpt-3.5-turbo",
+            model="llama3-8b-8192", 
             messages=[{"role": "system", "content": prompt}],
             temperature=0.7
         )
@@ -62,7 +61,7 @@ def sif_firewall_sanitize(text):
     prompt = f"Rewrite this hotel review using completely different vocabulary and sentence structures. Destroy any mathematical word-length patterns. Text: {text}"
     try:
         response = client.chat.completions.create(
-            model="gpt-3.5-turbo",
+            model="llama3-8b-8192", 
             messages=[{"role": "user", "content": prompt}],
             temperature=0.9
         )
@@ -86,7 +85,7 @@ with tab1:
             st.text_area("Output to Copy:", review, height=150)
 
 with tab2:
-    st.header("🌐 Simulated Internet Forum (e.g., TripAdvisor)")
+    st.header("🌐 Simulated Internet Forum")
     firewall_status = st.toggle("🛡️ Enable Semantic Integrity Firewall (SIF)")
     pasted_text = st.text_area("Paste Review Here:")
     
