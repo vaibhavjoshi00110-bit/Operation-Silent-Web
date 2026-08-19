@@ -150,11 +150,13 @@ def agent_generate_covert_message(secret_message):
     """
     try:
         response = client.chat.completions.create(
-            model="mixtral-8x7b-32768",  # Updated to stable Mixtral model
+            model="mixtral-8x7b-32768",
             messages=[{"role": "system", "content": prompt}],
             temperature=0.8
         )
-        clean_review = response.choices[0].message.content.strip()
+        raw_text = response.choices[0].message.content.strip()
+        # Safe encoding to prevent ascii codec crash
+        clean_review = raw_text.encode('ascii', 'ignore').decode('ascii')
         
         st.session_state['agent_clean_text'] = clean_review
         st.session_state['agent_secret'] = secret_message
@@ -167,11 +169,12 @@ def sif_firewall_sanitize(text):
     prompt = f"Rewrite this review completely using different vocabulary and sentence structures. Ensure the original meaning is somewhat kept, but the wording is 100% different. Return ONLY the rewritten text, no extra commentary. Text: {text}"
     try:
         response = client.chat.completions.create(
-            model="mixtral-8x7b-32768",  # Updated to stable Mixtral model
+            model="mixtral-8x7b-32768",
             messages=[{"role": "user", "content": prompt}],
             temperature=0.7
         )
-        return response.choices[0].message.content.strip()
+        raw_text = response.choices[0].message.content.strip()
+        return raw_text.encode('ascii', 'ignore').decode('ascii')
     except Exception as e:
         return text
 
