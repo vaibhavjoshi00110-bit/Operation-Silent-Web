@@ -150,7 +150,7 @@ def agent_generate_covert_message(secret_message):
     """
     try:
         response = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model="llama-3.1-8b-instant",  # Updated to stable 8b model
             messages=[{"role": "system", "content": prompt}],
             temperature=0.8
         )
@@ -167,7 +167,7 @@ def sif_firewall_sanitize(text):
     prompt = f"Rewrite this review completely using different vocabulary and sentence structures. Ensure the original meaning is somewhat kept, but the wording is 100% different. Return ONLY the rewritten text, no extra commentary. Text: {text}"
     try:
         response = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model="llama-3.1-8b-instant",  # Updated to stable 8b model
             messages=[{"role": "user", "content": prompt}],
             temperature=0.7
         )
@@ -188,7 +188,6 @@ def boss_decode_message(pasted_text):
     if pasted_text.strip() == agent_clean.strip() and agent_clean != '':
         return secret, True
     else:
-        # Firewall has altered the text, so the decryption yields pure garbage data
         corrupted_payload = generate_garbage_data()
         return corrupted_payload, False
 
@@ -223,10 +222,13 @@ with tab1:
             with st.spinner("Encrypting bytes into semantic matrix..."):
                 time.sleep(1)
                 clean_review = agent_generate_covert_message(secret_input)
-                st.success("✅ VECTOR READY FOR DEPLOYMENT")
-                st.markdown("**Copy this innocent text to paste into the public forum:**")
-                st.markdown(f"<div class='terminal-box'>{clean_review}</div>", unsafe_allow_html=True)
-                st.caption("*(Payload successfully embedded in simulated metadata layers)*")
+                if clean_review.startswith("Error:"):
+                    st.error(clean_review)
+                else:
+                    st.success("✅ VECTOR READY FOR DEPLOYMENT")
+                    st.markdown("**Copy this innocent text to paste into the public forum:**")
+                    st.markdown(f"<div class='terminal-box'>{clean_review}</div>", unsafe_allow_html=True)
+                    st.caption("*(Payload successfully embedded in simulated metadata layers)*")
     st.markdown("</div>", unsafe_allow_html=True)
 
 # --- TAB 2: PUBLIC FORUM ---
